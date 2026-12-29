@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Practica Python · Tara Solutions</title>
+<meta name="claude:search" content="Editor de Python en el navegador para practicar sin instalar nada. Se escribe código, se pulsa Ejecutar y se ve el resultado en una consola; también permite escribir datos cuando el programa los pide. Trae las lecciones de los niveles 1 y 2 y los dos proyectos del curso, con ejemplos y ejercicios. Similar a un editor tipo Codecademy.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1c2430;--mute:#5d6877;--line:#d9dee5;--brand:#1f6f5c;--brand-ink:#fff;--code:#10151c;--code-ink:#e6edf3;--err:#c0392b;--ok:#1f6f5c}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6ebf1;--mute:#98a3b3;--line:#2c3541;--brand:#3aa88e;--brand-ink:#08130f;--code:#0b0f14;--code-ink:#e6edf3;--err:#ff7b6b;--ok:#3aa88e}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:650}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+select{max-width:min(100%,360px)}
+button{cursor:pointer}
+button:hover{border-color:var(--brand)}
+button.run{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:650}
+button:disabled{opacity:.5;cursor:not-allowed}
+.sp{flex:1}
+#status{font-size:13px;color:var(--mute)}
+#prog{font-size:13px;font-weight:650;color:var(--ok)}
+#out .okmsg{color:#6ee7b7;font-weight:650}
+#out .badmsg{color:#fcd34d}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:var(--brand-ink);font-size:12px;font-weight:650}
+main{flex:1;display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:10px;padding:10px;min-height:0}
+@media (max-width:860px){main{grid-template-columns:1fr;grid-auto-rows:minmax(200px,auto);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.card h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0;padding:10px 14px;border-bottom:1px solid var(--line)}
+#guide{padding:12px 14px;overflow:auto;flex:1}
+#guide h3{margin:0 0 6px;font-size:16px}
+#guide p{margin:6px 0}
+#guide .tip{color:var(--mute);font-size:13px}
+#guide button{margin-top:8px}
+#solution{display:none;margin-top:10px}
+#solution pre{margin:6px 0 0;background:var(--code);color:var(--code-ink);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.right{display:grid;grid-template-rows:minmax(180px,1.2fr) minmax(160px,1fr);gap:10px;min-height:0;min-width:0}
+@media (max-width:860px){.right{grid-template-rows:320px 260px}}
+#tabs{display:flex;gap:4px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+#tabs button{border-radius:8px 8px 0 0;border-bottom:none;padding:5px 10px;font-size:13px;white-space:nowrap}
+#tabs button.on{background:var(--code);color:var(--code-ink);border-color:var(--code)}
+.edwrap{position:relative;flex:1;min-height:0;display:flex;background:var(--code);border-radius:0 0 10px 10px}
+#gutter{width:40px;text-align:right;padding:12px 6px 12px 0;color:#667;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;user-select:none;white-space:pre}
+#code{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--code-ink);font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:12px 12px 12px 4px;tab-size:4;white-space:pre;overflow:auto;min-width:0}
+#out{flex:1;overflow:auto;margin:0;padding:12px 14px;background:var(--code);color:var(--code-ink);font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;border-radius:0 0 10px 10px}
+#out .err{color:#ff8e80}
+#out .echo{color:#8bd5c0}
+#out .sys{color:#8b97a6}
+#inrow{display:none;gap:8px;padding:8px 10px;border-top:1px solid #2a3340;background:var(--code)}
+#inrow input{flex:1;font:13px ui-monospace,Menlo,Consolas,monospace;background:#18202b;color:var(--code-ink);border:1px solid #2f3b4b;border-radius:6px;padding:7px 9px}
+#inrow button{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.hint{padding:6px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);z-index:5;text-align:center;padding:20px}
+#boot div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 26px;max-width:380px}
+</style>
+
+<header>
+  <h1>Practica Python</h1>
+  <select id="pick" aria-label="Elegir lección o proyecto"></select>
+  <button id="run" class="run" disabled>▶ Ejecutar</button>
+  <button id="check" class="run" style="display:none" disabled>✔ Comprobar mi respuesta</button>
+  <button id="stop" disabled>■ Detener</button>
+  <button id="reset">Volver al código original</button>
+  <button id="wipe" title="Borra los archivos de datos que el programa creó (por ejemplo gastos.txt)">Borrar datos guardados</button>
+  <span class="sp"></span>
+  <span id="prog" title="Ejercicios comprobados en este navegador"></span>
+  <span id="status">Cargando Python…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Instrucciones</h2>
+    <div id="guide"></div>
+  </section>
+  <div class="right">
+    <section class="card">
+      <h2 style="display:none">Código</h2>
+      <div id="tabs"></div>
+      <div class="edwrap"><div id="gutter">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div>
+      <div class="hint">Atajos: Ctrl + Enter (o Cmd + Enter) ejecuta. Tab agrega 4 espacios.</div>
+    </section>
+    <section class="card">
+      <h2>Resultado</h2>
+      <pre id="out"></pre>
+      <div id="inrow"><input id="inbox" autocomplete="off" aria-label="Escribe aquí lo que el programa pide"><button id="send">Enviar</button></div>
+    </section>
+  </div>
+</main>
+
+<div id="boot"><div><strong>Preparando Python…</strong><p style="margin:8px 0 0;color:var(--mute)">La primera vez tarda unos segundos. No hay que instalar nada.</p></div></div>
+
+<script>
+const CATALOG = {"n1": [{"title": "Módulo 1: Hola, Python", "lessons": [{"id": "n1-l1-1", "code": "L1.1", "title": "Tu primer programa: print", "mira": "# Mi primer programa\nprint(\"Hola, mundo\")\nprint(\"Estoy aprendiendo Python\")", "ejercicio": "Escribe un programa que muestre tu nombre en una línea y tu ciudad en otra.", "solucion": "print(\"Brayan\")\nprint(\"San José\")", "checks": [{"in": [], "t": "assert len([l for l in lines if l])>=2, 'Muestra dos líneas: tu nombre y tu ciudad, cada una con su propio print.'\nassert 'hola, mundo' not in lines, 'Borra el ejemplo y escribe tu propio programa: tu nombre en una línea y tu ciudad en otra.'"}]}, {"id": "n1-l1-2", "code": "L1.2", "title": "Variables y tipos de datos", "mira": "nombre = \"Ana\"\nedad = 29\naltura = 1.65\nes_estudiante = True\n\nprint(nombre, edad, altura, es_estudiante)\nprint(type(edad))", "ejercicio": "Crea variables con el nombre de un producto, su precio y si hay stock. Muéstralas e imprime el tipo de cada una.", "solucion": "producto = \"Cuaderno\"\nprecio = 1500.50\nhay_stock = True\nprint(producto, precio, hay_stock)\nprint(type(producto), type(precio), type(hay_stock))", "checks": [{"in": [], "t": "assert all(t in out for t in ('<class \\'str\\'>','<class \\'float\\'>','<class \\'bool\\'>')), 'Imprime el tipo de cada variable con type(): debe aparecer str, float y bool.'"}]}, {"id": "n1-l1-3", "code": "L1.3", "title": "Operaciones y f-strings", "mira": "precio = 2500\ncantidad = 3\ntotal = precio * cantidad\nprint(f\"Total a pagar: {total} colones\")\nprint(17 // 5, 17 % 5, 2 ** 3)", "ejercicio": "Calcula el IVA (13 %) de un producto de 8000 y muestra el precio final con un f-string.", "solucion": "precio = 8000\niva = precio * 0.13\nprint(f\"IVA: {iva} | Precio final: {precio + iva}\")", "checks": [{"in": [], "t": "assert has(1040) and has(9040), 'El IVA de 8000 es 1040 y el precio final 9040. Revisa la cuenta.'"}]}, {"id": "n1-l1-4", "code": "L1.4", "title": "Pedir datos con input", "mira": "nombre = input(\"¿Cómo te llamas? \")\nhoras = float(input(\"¿Cuántas horas estudiaste hoy? \"))\nprint(f\"{nombre}, en 5 días estudiarías {horas * 5} horas\")", "ejercicio": "Pide un precio y una cantidad, y muestra el total.", "solucion": "precio = float(input(\"Precio: \"))\ncantidad = int(input(\"Cantidad: \"))\nprint(f\"Total: {precio * cantidad}\")", "checks": [{"in": ["1500", "3"], "t": "assert has(4500), 'Con precio 1500 y cantidad 3 debe mostrar 4500.'"}, {"in": ["250.5", "2"], "t": "assert has(501), 'Con precio 250.5 y cantidad 2 debe mostrar 501.'"}]}]}, {"title": "Módulo 2: Decisiones", "lessons": [{"id": "n1-l2-1", "code": "L2.1", "title": "Comparaciones y booleanos", "mira": "edad = 17\nprint(edad >= 18)\nprint(edad == 17)\nprint(\"Ana\" != \"ana\")", "ejercicio": "Guarda una nota en una variable y muestra si es mayor o igual a 70.", "solucion": "nota = 82\nprint(nota >= 70)", "checks": [{"in": [], "t": "assert 'nota' in ns, 'Guarda la nota en una variable llamada nota.'\nassert lines and lines[-1]==str(ns['nota']>=70).lower(), 'Muestra con print si nota es mayor o igual a 70 (True o False).'\nassert '>=' in SRC and '70' in SRC, 'Usa el operador >= para comparar con 70.'"}]}, {"id": "n1-l2-2", "code": "L2.2", "title": "if y else", "mira": "edad = int(input(\"Edad: \"))\nif edad >= 18:\n    print(\"Puede entrar\")\nelse:\n    print(\"No puede entrar\")", "ejercicio": "Pide una nota y muestra “Aprobado” si es 70 o más, y “Reprobado” si no.", "solucion": "nota = float(input(\"Nota: \"))\nif nota >= 70:\n    print(\"Aprobado\")\nelse:\n    print(\"Reprobado\")", "checks": [{"in": ["70"], "t": "assert lines==['aprobado'], 'Con 70 debe mostrar Aprobado.'"}, {"in": ["69"], "t": "assert lines==['reprobado'], 'Con 69 debe mostrar Reprobado.'"}, {"in": ["100"], "t": "assert lines==['aprobado'], 'Con 100 debe mostrar Aprobado.'"}]}, {"id": "n1-l2-3", "code": "L2.3", "title": "elif: varias opciones", "mira": "compra = float(input(\"Total de la compra: \"))\nif compra >= 50000:\n    print(\"Descuento del 15 %\")\nelif compra >= 20000:\n    print(\"Descuento del 5 %\")\nelse:\n    print(\"Sin descuento\")", "ejercicio": "Convierte una nota numérica en letra: 90 o más es A, 80 o más es B, 70 o más es C, menos es D.", "solucion": "nota = float(input(\"Nota: \"))\nif nota >= 90:\n    print(\"A\")\nelif nota >= 80:\n    print(\"B\")\nelif nota >= 70:\n    print(\"C\")\nelse:\n    print(\"D\")", "checks": [{"in": ["95"], "t": "assert lines==['a'], 'Con 95 debe mostrar A.'"}, {"in": ["90"], "t": "assert lines==['a'], 'Con 90 debe mostrar A.'"}, {"in": ["85"], "t": "assert lines==['b'], 'Con 85 debe mostrar B.'"}, {"in": ["80"], "t": "assert lines==['b'], 'Con 80 debe mostrar B.'"}, {"in": ["75"], "t": "assert lines==['c'], 'Con 75 debe mostrar C.'"}, {"in": ["70"], "t": "assert lines==['c'], 'Con 70 debe mostrar C.'"}, {"in": ["50"], "t": "assert lines==['d'], 'Con 50 debe mostrar D.'"}]}, {"id": "n1-l2-4", "code": "L2.4", "title": "and, or y not", "mira": "edad = 25\ntiene_cedula = True\nif edad >= 18 and tiene_cedula:\n    print(\"Puede abrir una cuenta\")\n\ndia = \"sábado\"\nif dia == \"sábado\" or dia == \"domingo\":\n    print(\"Fin de semana\")", "ejercicio": "Pide una edad y dime si la persona puede ser jurado: tiene que tener entre 18 y 70 años.", "solucion": "edad = int(input(\"Edad: \"))\nif edad >= 18 and edad <= 70:\n    print(\"Puede ser jurado\")\nelse:\n    print(\"No puede ser jurado\")", "checks": [{"in": ["18"], "t": "assert lines==['puede ser jurado'], 'Con 18 años debe mostrar: Puede ser jurado.'"}, {"in": ["70"], "t": "assert lines==['puede ser jurado'], 'Con 70 años debe mostrar: Puede ser jurado.'"}, {"in": ["17"], "t": "assert lines==['no puede ser jurado'], 'Con 17 años debe mostrar: No puede ser jurado.'"}, {"in": ["71"], "t": "assert lines==['no puede ser jurado'], 'Con 71 años debe mostrar: No puede ser jurado.'"}, {"in": ["40"], "t": "assert lines==['puede ser jurado'], 'Con 40 años debe mostrar: Puede ser jurado.'"}]}]}, {"title": "Módulo 3: Repetición", "lessons": [{"id": "n1-l3-1", "code": "L3.1", "title": "El ciclo for y range", "mira": "for i in range(5):\n    print(\"Vuelta\", i)\n\nfor n in range(2, 11, 2):\n    print(n)", "ejercicio": "Muestra la tabla de multiplicar del 7, del 1 al 10, con el formato `7 x 3 = 21`.", "solucion": "for i in range(1, 11):\n    print(f\"7 x {i} = {7 * i}\")", "checks": [{"in": [], "t": "assert lines==['7 x 1 = 7', '7 x 2 = 14', '7 x 3 = 21', '7 x 4 = 28', '7 x 5 = 35', '7 x 6 = 42', '7 x 7 = 49', '7 x 8 = 56', '7 x 9 = 63', '7 x 10 = 70'], 'La salida no coincide con lo que se pide. Revisa el texto y el orden de cada línea.'"}]}, {"id": "n1-l3-2", "code": "L3.2", "title": "El ciclo while", "mira": "clave = \"\"\nwhile clave != \"python123\":\n    clave = input(\"Clave: \")\nprint(\"Acceso concedido\")", "ejercicio": "Cuenta regresiva de 5 a 1 y al final imprime “Despegue”.", "solucion": "n = 5\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint(\"Despegue\")", "checks": [{"in": [], "t": "assert lines==['5', '4', '3', '2', '1', 'despegue'], 'La salida no coincide con lo que se pide. Revisa el texto y el orden de cada línea.'"}]}, {"id": "n1-l3-3", "code": "L3.3", "title": "Acumuladores y contadores", "mira": "total = 0\ncontador = 0\nfor i in range(3):\n    gasto = float(input(\"Gasto: \"))\n    total = total + gasto\n    contador += 1\nprint(f\"Total: {total} | Promedio: {total / contador}\")", "ejercicio": "Suma los números del 1 al 100 y muestra el resultado.", "solucion": "suma = 0\nfor n in range(1, 101):\n    suma += n\nprint(suma)", "checks": [{"in": [], "t": "assert has(5050), 'La suma de 1 a 100 es 5050. Revisa el rango: range(1, 101) llega hasta 100.'"}]}, {"id": "n1-l3-4", "code": "L3.4", "title": "break y continue", "mira": "while True:\n    texto = input(\"Escribe algo (salir para terminar): \")\n    if texto == \"salir\":\n        break\n    if texto == \"\":\n        continue\n    print(\"Escribiste:\", texto)", "ejercicio": "Pide números hasta que la persona escriba 0 y muestra la suma de todos los anteriores.", "solucion": "suma = 0\nwhile True:\n    n = float(input(\"Número (0 para terminar): \"))\n    if n == 0:\n        break\n    suma += n\nprint(f\"La suma es {suma}\")", "checks": [{"in": ["5", "10", "0"], "t": "assert has(15), 'Con 5, 10 y 0 la suma debe ser 15.'"}, {"in": ["2.5", "0"], "t": "assert has(2.5), 'Con 2.5 y 0 la suma debe ser 2.5.'"}, {"in": ["0"], "t": "assert has(0), 'Si escriben 0 de una vez, la suma es 0.'"}]}]}, {"title": "Módulo 4: Listas y diccionarios", "lessons": [{"id": "n1-l4-1", "code": "L4.1", "title": "Listas", "mira": "frutas = [\"mango\", \"piña\", \"papaya\"]\nprint(frutas[0])\nprint(frutas[-1])\nprint(len(frutas))\nfor fruta in frutas:\n    print(\"Me gusta\", fruta)", "ejercicio": "Crea una lista con 5 notas y muestra la suma y el promedio.", "solucion": "notas = [80, 95, 70, 88, 100]\nprint(sum(notas), sum(notas) / len(notas))", "checks": [{"in": [], "t": "assert any(abs(b-a/5)<1e-6 for a,b in zip(nums,nums[1:])), 'Muestra la suma y después el promedio (la suma entre 5) de una lista de 5 notas.'"}]}, {"id": "n1-l4-2", "code": "L4.2", "title": "Modificar listas", "mira": "compras = [\"arroz\", \"frijoles\"]\ncompras.append(\"café\")\ncompras.remove(\"arroz\")\ncompras.sort()\nprint(compras)\nprint(\"café\" in compras)", "ejercicio": "Crea una lista vacía, pide 3 nombres con un ciclo y agrégalos. Al final muéstralos ordenados.", "solucion": "nombres = []\nfor i in range(3):\n    nombres.append(input(\"Nombre: \"))\nnombres.sort()\nprint(nombres)", "checks": [{"in": ["Luis", "Ana", "Beto"], "t": "assert \"['Ana', 'Beto', 'Luis']\" in out, 'Con Luis, Ana y Beto debe mostrar la lista ordenada: [\\'Ana\\', \\'Beto\\', \\'Luis\\'].'"}, {"in": ["zeta", "mono", "abeja"], "t": "assert \"['abeja', 'mono', 'zeta']\" in out, 'La lista debe salir ordenada alfabéticamente.'"}]}, {"id": "n1-l4-3", "code": "L4.3", "title": "Diccionarios", "mira": "cliente = {\"nombre\": \"Ana\", \"edad\": 29, \"activo\": True}\nprint(cliente[\"nombre\"])\ncliente[\"edad\"] = 30\ncliente[\"ciudad\"] = \"Heredia\"\nprint(cliente.get(\"telefono\", \"sin teléfono\"))\nfor clave, valor in cliente.items():\n    print(clave, \"->\", valor)", "ejercicio": "Crea un diccionario de un producto con nombre, precio y stock, y muestra el valor total del inventario (precio por stock).", "solucion": "producto = {\"nombre\": \"Teclado\", \"precio\": 12000, \"stock\": 5}\nprint(producto[\"precio\"] * producto[\"stock\"])", "checks": [{"in": [], "t": "ds=[v for v in ns.values() if isinstance(v,dict) and {'nombre','precio','stock'}<=set(v)]\nassert ds, 'Crea un diccionario con las claves nombre, precio y stock.'\nd=ds[-1]\nassert has(d['precio']*d['stock']), 'Muestra precio por stock del diccionario.'"}]}, {"id": "n1-l4-4", "code": "L4.4", "title": "Listas de diccionarios", "mira": "gastos = [\n    {\"concepto\": \"Almuerzo\", \"monto\": 4500},\n    {\"concepto\": \"Bus\", \"monto\": 1200},\n    {\"concepto\": \"Libro\", \"monto\": 9800},\n]\ntotal = 0\nfor g in gastos:\n    total += g[\"monto\"]\n    print(f\"{g['concepto']}: {g['monto']}\")\nprint(\"Total:\", total)", "ejercicio": "Usa la lista anterior y muestra solo los gastos mayores a 2000.", "solucion": "for g in gastos:\n    if g[\"monto\"] > 2000:\n        print(g[\"concepto\"], g[\"monto\"])", "checks": [{"in": [], "t": "assert 'almuerzo 4500' in lines and 'libro 9800' in lines, 'Deben salir Almuerzo 4500 y Libro 9800.'\nassert 'bus 1200' not in lines, 'El bus cuesta 1200: no es mayor a 2000, no debe salir.'"}]}]}, {"title": "Módulo 5: Funciones y archivos", "lessons": [{"id": "n1-l5-1", "code": "L5.1", "title": "Funciones", "mira": "def calcular_iva(precio, tasa=0.13):\n    return precio * tasa\n\nprint(calcular_iva(10000))\nprint(calcular_iva(10000, 0.02))", "ejercicio": "Crea una función `es_par(n)` que devuelva `True` si el número es par.", "solucion": "def es_par(n):\n    return n % 2 == 0\n\nprint(es_par(4), es_par(7))", "checks": [{"in": [], "t": "f=ns.get('es_par')\nassert callable(f), 'Define una función llamada es_par.'\nassert f(4) is True and f(7) is False and f(0) is True and f(-2) is True, 'es_par debe devolver True para pares y False para impares (devuelve, no solo imprimas).'"}]}, {"id": "n1-l5-2", "code": "L5.2", "title": "Archivos", "mira": "with open(\"notas.txt\", \"w\") as f:\n    f.write(\"Ana,90\\n\")\n    f.write(\"Luis,75\\n\")\n\nwith open(\"notas.txt\", \"r\") as f:\n    for linea in f:\n        nombre, nota = linea.strip().split(\",\")\n        print(nombre, int(nota))", "ejercicio": "Agrega una línea más al archivo con el modo `\"a\"` y vuelve a leerlo.", "solucion": "with open(\"notas.txt\", \"a\") as f:\n    f.write(\"Sofía,100\\n\")", "checks": [{"in": [], "t": "n=len([l for l in open('notas.txt',encoding='utf-8').read().split('\\n') if l.strip()])\nassert n>=3, 'El archivo debe tener 3 líneas: las 2 originales y la nueva. Usa el modo \"a\" (no \"w\").'"}]}, {"id": "n1-l5-3", "code": "L5.3", "title": "Manejo de errores", "mira": "try:\n    n = int(input(\"Número: \"))\n    print(100 / n)\nexcept ValueError:\n    print(\"Eso no es un número\")\nexcept ZeroDivisionError:\n    print(\"No se puede dividir entre cero\")", "ejercicio": "Escribe una función que pida un número y siga pidiendo hasta que la persona escriba uno válido.", "solucion": "def pedir_numero(mensaje):\n    while True:\n        try:\n            return float(input(mensaje))\n        except ValueError:\n            print(\"Escribe un número válido\")", "checks": [{"in": ["abc", "", "7.5"], "t": "f=ns.get('pedir_numero')\nassert callable(f), 'Define una función llamada pedir_numero.'\nr=await f('Número: ')\nassert r==7.5, 'La función debe seguir pidiendo hasta recibir un número válido y devolverlo (con abc, vacío y 7.5 debe devolver 7.5).'"}]}]}], "n2": [{"title": "Módulo 1: Estructuras de datos y comprensiones", "lessons": [{"id": "n2-l1-1", "code": "L1.1", "title": "Tuplas y conjuntos", "mira": "coordenada = (9.93, -84.08)\nlat, lon = coordenada\n\nasistentes_lunes = {\"Ana\", \"Luis\", \"Sofía\"}\nasistentes_martes = {\"Luis\", \"Pedro\", \"Sofía\"}\nprint(asistentes_lunes & asistentes_martes)\nprint(asistentes_lunes | asistentes_martes)\nprint(asistentes_lunes - asistentes_martes)", "ejercicio": "Dada la lista `[3, 1, 3, 2, 1, 5]`, obtén los valores únicos ordenados.", "solucion": "datos = [3, 1, 3, 2, 1, 5]\nprint(sorted(set(datos)))", "checks": [{"in": [], "t": "assert '[1, 2, 3, 5]' in out, 'Los valores únicos ordenados son [1, 2, 3, 5].'"}]}, {"id": "n2-l1-2", "code": "L1.2", "title": "Comprensiones de listas", "mira": "precios = [1200, 4500, 800, 15000]\ncon_iva = [p * 1.13 for p in precios]\ncaros = [p for p in precios if p > 1000]\nprint(con_iva)\nprint(caros)", "ejercicio": "De los números del 1 al 20, crea la lista de los cuadrados de los pares.", "solucion": "cuadrados = [n ** 2 for n in range(1, 21) if n % 2 == 0]\nprint(cuadrados)", "checks": [{"in": [], "t": "assert '[4, 16, 36, 64, 100, 144, 196, 256, 324, 400]' in out, 'Deben salir los cuadrados de los pares del 1 al 20.'"}]}, {"id": "n2-l1-3", "code": "L1.3", "title": "Comprensiones de diccionarios y zip", "mira": "nombres = [\"Ana\", \"Luis\", \"Sofía\"]\nnotas = [90, 75, 100]\nboletin = {n: nota for n, nota in zip(nombres, notas)}\nprint(boletin)\n\nfor i, nombre in enumerate(nombres, start=1):\n    print(i, nombre)", "ejercicio": "Con el diccionario `boletin`, crea otro que contenga solo a quienes tienen 80 o más.", "solucion": "aprobados = {n: nota for n, nota in boletin.items() if nota >= 80}\nprint(aprobados)", "checks": [{"in": [], "t": "b=ns.get('boletin')\nassert isinstance(b,dict), 'Conserva el diccionario boletin del ejemplo.'\nesperado={k:v for k,v in b.items() if v>=80}\nassert any(isinstance(v,dict) and v==esperado and v is not b for v in ns.values()), 'Crea un diccionario nuevo solo con quienes tienen 80 o más.'"}]}, {"id": "n2-l1-4", "code": "L1.4", "title": "Ordenar y agrupar", "mira": "from collections import Counter\n\nventas = [\n    {\"producto\": \"Café\", \"total\": 4500},\n    {\"producto\": \"Té\", \"total\": 2000},\n    {\"producto\": \"Café\", \"total\": 4500},\n]\nordenadas = sorted(ventas, key=lambda v: v[\"total\"], reverse=True)\nprint(ordenadas[0])\nprint(Counter(v[\"producto\"] for v in ventas))", "ejercicio": "Ordena la lista de palabras `[\"manzana\", \"pi\", \"kiwi\", \"banano\"]` por longitud.", "solucion": "palabras = [\"manzana\", \"pi\", \"kiwi\", \"banano\"]\nprint(sorted(palabras, key=len))", "checks": [{"in": [], "t": "assert \"['pi', 'kiwi', 'banano', 'manzana']\" in out, 'Ordenadas por longitud: [\\'pi\\', \\'kiwi\\', \\'banano\\', \\'manzana\\'].'"}]}]}, {"title": "Módulo 2: Programación orientada a objetos", "lessons": [{"id": "n2-l2-1", "code": "L2.1", "title": "Clases y objetos", "mira": "class Producto:\n    def __init__(self, nombre, precio, stock):\n        self.nombre = nombre\n        self.precio = precio\n        self.stock = stock\n\n    def valor_inventario(self):\n        return self.precio * self.stock\n\ncafe = Producto(\"Café\", 4500, 10)\nprint(cafe.nombre, cafe.valor_inventario())", "ejercicio": "Crea una clase `Rectangulo` con ancho y alto, y un método `area()`.", "solucion": "class Rectangulo:\n    def __init__(self, ancho, alto):\n        self.ancho = ancho\n        self.alto = alto\n\n    def area(self):\n        return self.ancho * self.alto\n\nprint(Rectangulo(3, 4).area())", "checks": [{"in": [], "t": "C=ns.get('Rectangulo')\nassert C, 'Crea la clase Rectangulo.'\nassert C(3,4).area()==12 and C(5,2).area()==10, 'area() debe devolver ancho por alto.'"}]}, {"id": "n2-l2-2", "code": "L2.2", "title": "Métodos que cambian el estado y str", "mira": "class Producto:\n    def __init__(self, nombre, precio, stock):\n        self.nombre = nombre\n        self.precio = precio\n        self.stock = stock\n\n    def vender(self, cantidad):\n        if cantidad > self.stock:\n            raise ValueError(\"No hay stock suficiente\")\n        self.stock -= cantidad\n\n    def __str__(self):\n        return f\"{self.nombre} (₡{self.precio}) - stock: {self.stock}\"\n\np = Producto(\"Té\", 2000, 5)\np.vender(2)\nprint(p)", "ejercicio": "Agrega un método `reponer(cantidad)` que sume al stock solo si la cantidad es positiva.", "solucion": "def reponer(self, cantidad):\n        if cantidad <= 0:\n            raise ValueError(\"La cantidad debe ser positiva\")\n        self.stock += cantidad", "checks": [{"in": [], "t": "P=ns.get('Producto')\nassert P and hasattr(P,'reponer'), 'Agrega el método reponer dentro de la clase Producto (con sangría, como los otros métodos).'\np=P('Té',2000,5)\np.reponer(3)\nassert p.stock==8, 'reponer(3) debe dejar el stock en 8.'\nfor bad in (0,-1):\n    try:\n        p.reponer(bad)\n    except ValueError:\n        pass\n    else:\n        fail('reponer con una cantidad no positiva debe lanzar ValueError.')"}]}, {"id": "n2-l2-3", "code": "L2.3", "title": "Herencia", "mira": "class Producto:\n    def __init__(self, nombre, precio):\n        self.nombre = nombre\n        self.precio = precio\n\n    def precio_final(self):\n        return self.precio\n\nclass ProductoConIVA(Producto):\n    def precio_final(self):\n        return self.precio * 1.13\n\nclass ProductoEnOferta(Producto):\n    def __init__(self, nombre, precio, descuento):\n        super().__init__(nombre, precio)\n        self.descuento = descuento\n\n    def precio_final(self):\n        return self.precio * (1 - self.descuento)\n\nfor p in [Producto(\"Pan\", 1000), ProductoConIVA(\"Laptop\", 400000), ProductoEnOferta(\"Libro\", 10000, 0.2)]:\n    print(p.nombre, p.precio_final())", "ejercicio": "Crea `Empleado` con nombre y salario y `Gerente` que herede y agregue un bono al calcular el salario total.", "solucion": "class Empleado:\n    def __init__(self, nombre, salario):\n        self.nombre = nombre\n        self.salario = salario\n\n    def salario_total(self):\n        return self.salario\n\nclass Gerente(Empleado):\n    def __init__(self, nombre, salario, bono):\n        super().__init__(nombre, salario)\n        self.bono = bono\n\n    def salario_total(self):\n        return self.salario + self.bono", "checks": [{"in": [], "t": "E=ns.get('Empleado'); G=ns.get('Gerente')\nassert E and G, 'Crea las clases Empleado y Gerente.'\nassert issubclass(G,E), 'Gerente debe heredar de Empleado: class Gerente(Empleado).'\nassert E('Ana',500).salario_total()==500, 'El salario total de un empleado es su salario.'\nassert G('Luis',1000,200).salario_total()==1200, 'El salario total de un gerente es salario más bono.'"}]}, {"id": "n2-l2-4", "code": "L2.4", "title": "Composición y dataclasses", "mira": "from dataclasses import dataclass, field\n\n@dataclass\nclass Item:\n    nombre: str\n    precio: float\n    cantidad: int = 1\n\n@dataclass\nclass Venta:\n    cliente: str\n    items: list = field(default_factory=list)\n\n    def agregar(self, item):\n        self.items.append(item)\n\n    def total(self):\n        return sum(i.precio * i.cantidad for i in self.items)\n\nv = Venta(\"Ana\")\nv.agregar(Item(\"Café\", 4500, 2))\nv.agregar(Item(\"Té\", 2000))\nprint(v.total())", "ejercicio": "Agrega a `Venta` un método `cantidad_items()` que devuelva la suma de las cantidades.", "solucion": "def cantidad_items(self):\n        return sum(i.cantidad for i in self.items)", "checks": [{"in": [], "t": "V=ns.get('Venta'); I=ns.get('Item')\nassert V and I, 'Conserva las clases Item y Venta del ejemplo.'\nv=V('x'); v.agregar(I('a',1,2)); v.agregar(I('b',1))\nassert hasattr(v,'cantidad_items'), 'Agrega el método cantidad_items dentro de la clase Venta.'\nassert v.cantidad_items()==3, 'Con cantidades 2 y 1 debe devolver 3.'"}]}]}, {"title": "Módulo 3: Módulos, librerías y entornos virtuales", "lessons": [{"id": "n2-l3-1", "code": "L3.1", "title": "Importar módulos", "mira": "import math\nimport random\nfrom datetime import date\n\nprint(math.sqrt(144))\nprint(random.choice([\"rojo\", \"verde\", \"azul\"]))\nprint(date.today())", "ejercicio": "Muestra cuántos días faltan para el 31 de diciembre de este año.", "solucion": "from datetime import date\nhoy = date.today()\nfin = date(hoy.year, 12, 31)\nprint((fin - hoy).days)", "checks": [{"in": [], "t": "import datetime\nh=datetime.date.today()\nassert has((datetime.date(h.year,12,31)-h).days), 'Muestra los días que faltan para el 31 de diciembre de este año.'"}]}, {"id": "n2-l3-2", "code": "L3.2", "title": "Crear tus propios módulos", "mira": "Archivo `utiles.py`:\n\ndef con_iva(precio, tasa=0.13):\n    return round(precio * (1 + tasa), 2)\n\nif __name__ == \"__main__\":\n    print(con_iva(1000))\n\nArchivo `main.py` en la misma carpeta:\n\nfrom utiles import con_iva\nprint(con_iva(5000))", "ejercicio": "Mueve tus funciones `es_par` y `pedir_numero` a un módulo `herramientas.py` y úsalas desde otro archivo.", "solucion": "En `herramientas.py` quedan las dos funciones; en el otro archivo se escribe `from herramientas import es_par, pedir_numero`."}, {"id": "n2-l3-3", "code": "L3.3", "title": "pip y entornos virtuales", "mira": "En la terminal:\n\npython -m venv .venv\nsource .venv/bin/activate        # En Windows: .venv\\Scripts\\activate\npip install requests\npip freeze > requirements.txt", "ejercicio": "Crea un entorno virtual, instala `requests` y verifica la versión con `pip show requests`.", "solucion": "Con el entorno activado: `pip install requests` y luego `pip show requests`. Debe aparecer `Location` dentro de la carpeta `.venv`."}, {"id": "n2-l3-4", "code": "L3.4", "title": "Usar librerías de terceros", "mira": "import requests\n\nr = requests.get(\"https://api.github.com\")\nprint(r.status_code)\nprint(r.headers[\"content-type\"])", "ejercicio": "Haz una petición a `https://httpbin.org/get` y muestra el código de estado.", "solucion": "import requests\nprint(requests.get(\"https://httpbin.org/get\").status_code)"}]}, {"title": "Módulo 4: JSON, CSV y APIs", "lessons": [{"id": "n2-l4-1", "code": "L4.1", "title": "JSON", "mira": "import json\n\nproductos = [{\"nombre\": \"Café\", \"precio\": 4500, \"stock\": 10}]\n\nwith open(\"productos.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(productos, f, ensure_ascii=False, indent=2)\n\nwith open(\"productos.json\", \"r\", encoding=\"utf-8\") as f:\n    datos = json.load(f)\nprint(datos[0][\"nombre\"])", "ejercicio": "Guarda en JSON un diccionario con tu nombre y tus tres lenguajes favoritos, y vuelve a leerlo.", "solucion": "import json\nperfil = {\"nombre\": \"Ana\", \"lenguajes\": [\"Python\", \"SQL\", \"JavaScript\"]}\nwith open(\"perfil.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(perfil, f, ensure_ascii=False)\nwith open(\"perfil.json\", encoding=\"utf-8\") as f:\n    print(json.load(f))", "checks": [{"in": [], "t": "import json\nd=json.load(open('perfil.json',encoding='utf-8'))\nassert isinstance(d,dict) and any(isinstance(v,list) and len(v)==3 for v in d.values()), 'Guarda un diccionario con tu nombre y una lista de 3 lenguajes en perfil.json.'\nassert out.strip(), 'Vuelve a leer el archivo y muestra lo que leíste.'"}]}, {"id": "n2-l4-2", "code": "L4.2", "title": "CSV", "mira": "import csv\n\nfilas = [\n    {\"producto\": \"Café\", \"cantidad\": 2, \"total\": 9000},\n    {\"producto\": \"Té\", \"cantidad\": 1, \"total\": 2000},\n]\nwith open(\"ventas.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"producto\", \"cantidad\", \"total\"])\n    w.writeheader()\n    w.writerows(filas)\n\nwith open(\"ventas.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    for fila in csv.DictReader(f):\n        print(fila[\"producto\"], fila[\"total\"])", "ejercicio": "Lee `ventas.csv` y calcula la suma de la columna `total`.", "solucion": "import csv\nwith open(\"ventas.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    print(sum(float(f_[\"total\"]) for f_ in csv.DictReader(f)))", "checks": [{"in": [], "t": "import csv\nt=sum(float(r['total']) for r in csv.DictReader(open('ventas.csv',newline='',encoding='utf-8')))\nassert has(t), 'Suma la columna total de ventas.csv y muéstrala.'"}]}, {"id": "n2-l4-3", "code": "L4.3", "title": "Consumir una API", "mira": "import requests\n\nr = requests.get(\"https://open.er-api.com/v6/latest/USD\", timeout=10)\nr.raise_for_status()\ndatos = r.json()\nprint(datos[\"rates\"][\"CRC\"])", "ejercicio": "Muestra cuántos colones son 25 dólares según esa API.", "solucion": "import requests\ntasa = requests.get(\"https://open.er-api.com/v6/latest/USD\", timeout=10).json()[\"rates\"][\"CRC\"]\nprint(25 * tasa)"}, {"id": "n2-l4-4", "code": "L4.4", "title": "Cuando la red falla", "mira": "import requests\n\ndef tasa_cambio(moneda=\"CRC\", respaldo=520.0):\n    try:\n        r = requests.get(\"https://open.er-api.com/v6/latest/USD\", timeout=5)\n        r.raise_for_status()\n        return r.json()[\"rates\"][moneda]\n    except (requests.RequestException, KeyError, ValueError):\n        print(\"No se pudo consultar la API; se usa la tasa de respaldo\")\n        return respaldo\n\nprint(tasa_cambio())", "ejercicio": "Cambia la URL por una inexistente y comprueba que el programa no se cae.", "solucion": "Con una URL como `https://open.er-api.com/no-existe` el programa imprime el aviso y devuelve la tasa de respaldo."}]}, {"title": "Módulo 5: Pruebas y buen código", "lessons": [{"id": "n2-l5-1", "code": "L5.1", "title": "Docstrings, type hints y PEP 8", "mira": "def precio_con_descuento(precio: float, descuento: float) -> float:\n    \"\"\"Devuelve el precio luego de aplicar un descuento entre 0 y 1.\"\"\"\n    if not 0 <= descuento <= 1:\n        raise ValueError(\"El descuento debe estar entre 0 y 1\")\n    return precio * (1 - descuento)", "ejercicio": "Agrega docstring y type hints a `es_par(n)`.", "solucion": "def es_par(n: int) -> bool:\n    \"\"\"Devuelve True si n es par.\"\"\"\n    return n % 2 == 0", "checks": [{"in": [], "t": "f=ns.get('es_par')\nassert callable(f), 'Conserva la función es_par.'\nassert f.__doc__ and f.__doc__.strip(), 'Agrega un docstring (texto entre triple comilla) debajo del def.'\nan=f.__annotations__\nassert 'n' in an and 'return' in an, 'Agrega type hints: def es_par(n: int) -> bool.'\nassert f(4) is True and f(3) is False, 'es_par debe seguir funcionando.'"}]}, {"id": "n2-l5-2", "code": "L5.2", "title": "Pruebas con unittest", "mira": "Archivo `test_precios.py`:\n\nimport unittest\nfrom precios import precio_con_descuento\n\nclass TestPrecios(unittest.TestCase):\n    def test_descuento_normal(self):\n        self.assertEqual(precio_con_descuento(1000, 0.2), 800)\n\n    def test_sin_descuento(self):\n        self.assertEqual(precio_con_descuento(1000, 0), 1000)\n\n    def test_descuento_invalido(self):\n        with self.assertRaises(ValueError):\n            precio_con_descuento(1000, 1.5)\n\nif __name__ == \"__main__\":\n    unittest.main()\n\nSe ejecuta con `python -m unittest`.", "ejercicio": "Escribe dos pruebas para `es_par`: una con un número par y otra con un impar.", "solucion": "import unittest\nfrom herramientas import es_par\n\nclass TestEsPar(unittest.TestCase):\n    def test_par(self):\n        self.assertTrue(es_par(4))\n\n    def test_impar(self):\n        self.assertFalse(es_par(7))"}, {"id": "n2-l5-3", "code": "L5.3", "title": "Errores propios y logging", "mira": "import logging\n\nlogging.basicConfig(level=logging.INFO, format=\"%(asctime)s %(levelname)s %(message)s\")\n\nclass StockInsuficiente(Exception):\n    pass\n\ndef vender(stock: int, cantidad: int) -> int:\n    if cantidad > stock:\n        logging.warning(\"Venta rechazada: pidieron %s y hay %s\", cantidad, stock)\n        raise StockInsuficiente(f\"Solo quedan {stock} unidades\")\n    logging.info(\"Venta aceptada de %s unidades\", cantidad)\n    return stock - cantidad\n\ntry:\n    vender(3, 5)\nexcept StockInsuficiente as e:\n    print(\"Aviso:\", e)", "ejercicio": "Crea una excepción `SaldoInsuficiente` y úsala en una función `retirar(saldo, monto)`.", "solucion": "class SaldoInsuficiente(Exception):\n    pass\n\ndef retirar(saldo, monto):\n    if monto > saldo:\n        raise SaldoInsuficiente(f\"Saldo disponible: {saldo}\")\n    return saldo - monto", "checks": [{"in": [], "t": "S=ns.get('SaldoInsuficiente'); r=ns.get('retirar')\nassert S and isinstance(S,type) and issubclass(S,Exception), 'Crea la clase SaldoInsuficiente que herede de Exception.'\nassert callable(r) and r(100,30)==70, 'retirar(100, 30) debe devolver 70.'\ntry:\n    r(100,200)\nexcept S:\n    pass\nelse:\n    fail('retirar(100, 200) debe lanzar SaldoInsuficiente.')"}]}]}], "n1p": {"id": "n1-proyecto", "title": "Proyecto: Gestor de gastos personales", "files": {"gastos.py": "def cargar():\n    # TODO: leer gastos.txt y devolver una lista de diccionarios\n    # Si el archivo no existe todavía, devolver una lista vacía\n    return []\n\ndef guardar(gastos):\n    # TODO: escribir cada gasto en una línea: concepto,monto\n    pass\n\ndef agregar(gastos):\n    # TODO\n    pass\n\ndef listar(gastos):\n    # TODO\n    pass\n\ndef resumen(gastos):\n    # TODO\n    pass\n\ngastos = cargar()\nwhile True:\n    print(\"\\n=== GESTOR DE GASTOS ===\")\n    print(\"1. Agregar gasto\\n2. Ver gastos\\n3. Resumen\\n4. Salir\")\n    opcion = input(\"Elige una opción: \")\n    # TODO: llamar a la función que corresponda; con 4, hacer break"}}, "n2p": {"id": "n2-proyecto", "title": "Proyecto: Sistema de inventario y ventas", "files": {"modelos.py": "from dataclasses import dataclass\n\nclass StockInsuficiente(Exception):\n    pass\n\n@dataclass\nclass Producto:\n    codigo: str\n    nombre: str\n    precio: float\n    stock: int = 0\n    minimo: int = 5\n\n    def vender(self, cantidad: int) -> float:\n        \"\"\"Descuenta stock y devuelve el total de la venta.\"\"\"\n        # TODO: validar cantidad > 0, lanzar StockInsuficiente si no alcanza\n        pass\n\n    def stock_bajo(self) -> bool:\n        # TODO\n        pass", "almacen.py": "# almacen.py - Paso 4 de la guía: guardar y cargar inventario y ventas en JSON\n", "reportes.py": "# reportes.py - Pasos 3 y 5 de la guía: reportes y exportar a CSV\n", "cambio.py": "# cambio.py - Paso 6 de la guía: tasa de cambio con plan B\n", "main.py": "# main.py - Paso 7 de la guía: el menú que une todo\n", "test_modelos.py": "# test_modelos.py - Paso 8 de la guía: pruebas con unittest\n"}}};
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const PYODIDE='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+
+/* ---------- catálogo ---------- */
+const items={};            // id -> {title, files:{name:code}, order, guide:{...}}
+const opts=[];
+function add(id,label,item){items[id]=item;opts.push([id,label])}
+CATALOG.n1.forEach(m=>m.lessons.forEach(l=>add(l.id,'Nivel 1 · '+l.code+' '+l.title,{title:l.code+' '+l.title,files:{'main.py':l.mira},lesson:l})));
+add(CATALOG.n1p.id,'Nivel 1 · PROYECTO: Gestor de gastos',{title:CATALOG.n1p.title,files:CATALOG.n1p.files,project:true,run:'gastos.py'});
+CATALOG.n2.forEach(m=>m.lessons.forEach(l=>add(l.id,'Nivel 2 · '+l.code+' '+l.title,{title:l.code+' '+l.title,files:{'main.py':l.mira},lesson:l})));
+add(CATALOG.n2p.id,'Nivel 2 · PROYECTO: Inventario y ventas',{title:CATALOG.n2p.title,files:CATALOG.n2p.files,project:true,run:'main.py'});
+let DONE={}; try{ DONE=JSON.parse(localStorage.getItem('tara-py-done')||'{}') }catch(e){}
+function renderOptions(){
+  $('pick').innerHTML=opts.map(o=>'<option value="'+o[0]+'">'+(DONE[o[0]]?'✔ ':'')+o[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
+  const total=opts.filter(o=>items[o[0]].lesson&&items[o[0]].lesson.checks).length;
+  const n=opts.filter(o=>DONE[o[0]]&&items[o[0]].lesson&&items[o[0]].lesson.checks).length;
+  $('prog').textContent=total?('Ejercicios correctos: '+n+' de '+total):'';
+  if(typeof cur!=='undefined'&&cur) $('pick').value=cur;
+}
+let cur=null;
+renderOptions();
+
+let files={}, active='main.py';
+const store={};
+try{ for(const k of Object.keys(localStorage)) if(k.startsWith('tara-py:')) store[k]=localStorage.getItem(k) }catch(e){}
+function save(){ try{ localStorage.setItem('tara-py:'+cur, JSON.stringify(files)) }catch(e){} }
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function show(id){
+  if(!items[id]) id=opts[0][0];
+  cur=id; $('pick').value=id;
+  const it=items[id];
+  let saved=null; try{ saved=JSON.parse(store['tara-py:'+id]||localStorage.getItem('tara-py:'+id)||'null') }catch(e){}
+  files=saved||JSON.parse(JSON.stringify(it.files));
+  active=Object.keys(files).includes(it.run||'main.py')?(it.run||'main.py'):Object.keys(files)[0];
+  renderTabs(); loadEditor();
+  let g='<h3>'+esc(it.title)+'</h3>';
+  if(it.lesson){
+    g+='<p><strong>Ejemplo cargado.</strong> Pulsa <em>Ejecutar</em>, mira el resultado y cámbialo: es tu espacio para probar.</p>';
+    g+='<p><strong>Ahora tú:</strong> '+esc(it.lesson.ejercicio)+'</p>';
+    g+='<p class="tip">Escribe tu solución en el editor (puedes borrar el ejemplo). Si te atascas, mira la solución.</p>';
+    g+='<button id="showsol">Ver la solución</button><div id="solution"><strong>Solución:</strong><pre>'+esc(it.lesson.solucion)+'</pre></div>';
+  } else {
+    g+='<p>Este es el <strong>código de arranque</strong> del proyecto. Sigue la <em>Guía paso a paso</em> del curso: cada paso te dice qué escribir aquí.</p>';
+    g+='<p class="tip">Para correr el programa pulsa <em>Ejecutar</em> (corre <code>'+esc(it.run)+'</code>; si estás en la pestaña de pruebas, corre las pruebas). Si el programa crea archivos (como <code>gastos.txt</code>), se conservan mientras no cierres esta página.</p>';
+    if(Object.keys(files).length>1) g+='<p class="tip">Cada pestaña es un archivo. Los archivos pueden importarse entre sí, como en la guía.</p>';
+  }
+  if(it.lesson&&it.lesson.checks){ g+='<p class="tip" style="margin-top:12px"><strong>Cuando termines,</strong> pulsa <em>Comprobar mi respuesta</em>: el editor prueba tu código con datos de prueba y te dice si está bien.'+(DONE[id]?' <span class="badge">✔ Ya lo resolviste</span>':'')+'</p>' }
+  $('check').style.display=(it.lesson&&it.lesson.checks)?'':'none'; $('check').disabled=!ready||busy;
+  $('guide').innerHTML=g;
+  const b=$('showsol'); if(b) b.onclick=()=>{ $('solution').style.display='block'; b.style.display='none' };
+  if(location.hash.slice(1)!==id){ try{ history.replaceState(null,'','#'+id) }catch(e){} }
+}
+function renderTabs(){
+  const names=Object.keys(files);
+  $('tabs').style.display=names.length>1?'flex':'none';
+  $('tabs').innerHTML=names.map(n=>'<button data-n="'+esc(n)+'" class="'+(n===active?'on':'')+'">'+esc(n)+'</button>').join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ files[active]=$('code').value; active=b.dataset.n; renderTabs(); loadEditor() });
+}
+function loadEditor(){ $('code').value=files[active]||''; gutter() }
+function gutter(){ const n=$('code').value.split('\n').length; let s=''; for(let i=1;i<=n;i++) s+=i+'\n'; $('gutter').textContent=s; $('gutter').scrollTop=$('code').scrollTop }
+$('code').addEventListener('input',()=>{ files[active]=$('code').value; gutter(); clearTimeout(save.t); save.t=setTimeout(save,400) });
+$('code').addEventListener('scroll',()=>{ $('gutter').scrollTop=$('code').scrollTop });
+$('code').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){ e.preventDefault(); const t=e.target,s=t.selectionStart; t.value=t.value.slice(0,s)+'    '+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+4; t.dispatchEvent(new Event('input')) }
+  if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); run() }
+  if(e.key==='Enter' && !e.ctrlKey && !e.metaKey){ // sangría automática
+    const t=e.target,s=t.selectionStart,ln=t.value.slice(0,s).split('\n').pop(); let ind=(ln.match(/^ */)||[''])[0];
+    if(/:\s*$/.test(ln)) ind+='    ';
+    e.preventDefault(); t.value=t.value.slice(0,s)+'\n'+ind+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+1+ind.length; t.dispatchEvent(new Event('input'));
+  }
+});
+$('pick').onchange=()=>show($('pick').value);
+$('reset').onclick=()=>{ try{ localStorage.removeItem('tara-py:'+cur) }catch(e){} delete store['tara-py:'+cur]; files=JSON.parse(JSON.stringify(items[cur].files)); renderTabs(); loadEditor(); out('Código original restaurado.\n','sys') };
+window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(id&&id!==cur) show(id) });
+
+/* ---------- consola ---------- */
+function out(t,cls){ const s=document.createElement('span'); if(cls) s.className=cls; s.textContent=t; $('out').appendChild(s); $('out').scrollTop=$('out').scrollHeight }
+
+/* ---------- worker de Python ---------- */
+const PYSRC = String.raw`
+import ast, sys, os, builtins, inspect, traceback, asyncio
+def _calls(node, names):
+    for n in ast.walk(node):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in names:
+            return True
+    return False
+def transform(src):
+    tree = ast.parse(src)
+    fns = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.FunctionDef): fns.setdefault(n.name, []).append(n)
+    aset = set()
+    changed = True
+    while changed:
+        changed = False
+        for name, lst in fns.items():
+            if name in aset: continue
+            for f in lst:
+                if _calls(f, {'input'} | aset):
+                    aset.add(name); changed = True; break
+    class T(ast.NodeTransformer):
+        def visit_Call(self, node):
+            self.generic_visit(node)
+            if isinstance(node.func, ast.Name):
+                if node.func.id == 'input':
+                    node.func = ast.Name('__ainput', ast.Load())
+                    return ast.copy_location(ast.Await(node), node)
+                if node.func.id in aset:
+                    return ast.copy_location(ast.Await(node), node)
+            return node
+        def visit_FunctionDef(self, node):
+            self.generic_visit(node)
+            if node.name in aset:
+                new = ast.AsyncFunctionDef(name=node.name, args=node.args, body=node.body, decorator_list=node.decorator_list, returns=node.returns, type_comment=None)
+                return ast.copy_location(new, node)
+            return node
+    tree = T().visit(tree)
+    ast.fix_missing_locations(tree)
+    return tree
+
+import re as _re
+class _Fail(AssertionError): pass
+def _fail(msg): raise _Fail(msg)
+def _norm(l): return _re.sub(r'\s+',' ',l.strip()).lower()
+async def check_case(path, ainput, test, get_out):
+    src = open(path, encoding='utf-8').read()
+    cwd = os.getcwd()
+    if cwd not in sys.path: sys.path.insert(0, cwd)
+    import types
+    mod = types.ModuleType('__main__')
+    g = mod.__dict__
+    g.update({'__file__': path, '__ainput': ainput})
+    sys.modules['__main__'] = mod
+    try:
+        tree = transform(src)
+        code = compile(tree, path, 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        r = eval(code, g)
+        if inspect.isawaitable(r): await r
+    except SystemExit:
+        pass
+    except SyntaxError as e:
+        return 'ERR:Error de sintaxis en la línea %s: %s' % (e.lineno, e.msg)
+    except BaseException as e:
+        et, ev, tb = sys.exc_info()
+        last = traceback.extract_tb(tb)[-1] if tb else None
+        where = (' (línea %s)' % last.lineno) if last and last.filename == path else ''
+        return 'ERR:%s: %s%s' % (type(e).__name__, e, where)
+    out = get_out()
+    lines = [_norm(l) for l in out.split('\n') if l.strip()]
+    nums = [float(x) for x in _re.findall(r'-?\d+(?:\.\d+)?', out)]
+    has = lambda x: any(abs(n - x) < 1e-6 for n in nums)
+    env = {'out': out, 'lines': lines, 'nums': nums, 'ns': g, 'has': has, 'fail': _fail, 'SRC': src}
+    try:
+        tcode = compile(test, '<check>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        r = eval(tcode, env)
+        if inspect.isawaitable(r): await r
+    except AssertionError as e:
+        return 'FAIL:' + (str(e) or 'Todavía no.')
+    except BaseException as e:
+        return 'FAIL:No se pudo comprobar con tu código (%s: %s). Revisa los nombres que pide el ejercicio.' % (type(e).__name__, e)
+    return 'OK'
+async def run_file(path, ainput):
+    src = open(path, encoding='utf-8').read()
+    cwd = os.getcwd()
+    if cwd not in sys.path: sys.path.insert(0, cwd)
+    for m in list(sys.modules):
+        f = getattr(sys.modules[m], '__file__', None)
+        if f and f.startswith(cwd) and not f.startswith('/lib'):
+            del sys.modules[m]
+    import types
+    mod = types.ModuleType('__main__')
+    g = mod.__dict__
+    g.update({'__file__': path, '__ainput': ainput})
+    sys.modules['__main__'] = mod
+    try:
+        tree = transform(src)
+        code = compile(tree, path, 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        r = eval(code, g)
+        if inspect.isawaitable(r): await r
+    except SystemExit:
+        pass
+    except SyntaxError as e:
+        print('Error de sintaxis en la línea %s: %s' % (e.lineno, e.msg), file=sys.stderr)
+        if e.text: print('    ' + e.text.rstrip(), file=sys.stderr)
+    except BaseException:
+        et, ev, tb = sys.exc_info()
+        print(''.join(traceback.format_exception(et, ev, tb.tb_next or tb)), file=sys.stderr, end='')
+`;
+const STUBPY = String.raw`
+import sys, types
+try:
+    import requests
+except Exception:
+    m = types.ModuleType('requests')
+    class RequestException(Exception): pass
+    class ConnectionError(RequestException): pass
+    class Timeout(RequestException): pass
+    class HTTPError(RequestException): pass
+    def _fail(*a, **k): raise ConnectionError('Sin conexión a internet desde este editor')
+    m.RequestException=RequestException; m.ConnectionError=ConnectionError; m.Timeout=Timeout; m.HTTPError=HTTPError
+    m.get=_fail; m.post=_fail
+    m.exceptions=types.SimpleNamespace(RequestException=RequestException, ConnectionError=ConnectionError, Timeout=Timeout, HTTPError=HTTPError)
+    sys.modules['requests']=m
+`;
+const WORKER = `
+importScripts('${PYODIDE}pyodide.js');
+let py=null, pending=null, cap=null, queue=null;
+const post=(t,x)=>postMessage(Object.assign({t},x||{}));
+async function init(){
+  py=await loadPyodide({indexURL:'${PYODIDE}'});
+  py.setStdout({batched:s=>{ if(cap!==null) cap.push(s); else post('out',{s:s+'\\n'}) }});
+  py.setStderr({batched:s=>post('err',{s:s+'\\n'})});
+  py.runPython(${JSON.stringify(PYSRC)});
+  post('ready');
+}
+async function ainput(prompt){
+  prompt=(prompt===undefined||prompt===null)?'':String(prompt);
+  if(queue!==null){ if(!queue.length) throw new Error('EOFError: el programa pidió más datos de los esperados'); return queue.shift() }
+  return new Promise(res=>{ pending=res; post('input',{p:prompt}) });
+}
+onmessage=async e=>{
+  const m=e.data;
+  if(m.t==='answer'&&pending){ const r=pending; pending=null; r(m.v); return }
+  if(m.t==='run'){
+    try{
+      py.runPython('import os\\nos.chdir("/home/pyodide")');
+      for(const [n,c] of Object.entries(m.files)) py.FS.writeFile('/home/pyodide/'+n,c);
+      const all=Object.values(m.files).join('\\n');
+      try{ await py.loadPackagesFromImports(all); if(/^\\s*(import|from)\\s+requests/m.test(all)){ await py.loadPackage('pyodide-http'); py.runPython('import pyodide_http\\npyodide_http.patch_all()') } }
+      catch(pe){
+        post('err',{s:'Aviso: no se pudo cargar una librería. Si tu programa llama a internet, usará el plan B.\\n'});
+        py.runPython(${JSON.stringify(STUBPY)});
+      }
+      const f=py.globals.get('run_file');
+      await f('/home/pyodide/'+m.main, ainput);
+    }catch(err){ post('err',{s:String(err)+'\\n'}) }
+    post('done');
+  }
+  if(m.t==='check'){
+    let res={ok:true,msg:'',n:0};
+    try{
+      py.runPython('import os\\nos.chdir("/home/pyodide")');
+      for(const [n,c] of Object.entries(m.files)) py.FS.writeFile('/home/pyodide/'+n,c);
+      const f=py.globals.get('check_case');
+      for(const cs of m.cases){
+        cap=[]; queue=cs.in.slice();
+        let r;
+        try{ r=await f('/home/pyodide/'+m.main, ainput, cs.t, ()=>cap.join('\\n')) } finally { queue=null }
+        const got=cap.join('\\n'); cap=null;
+        if(r!=='OK'){ res.ok=false; res.n=res.n; res.msg=(r.startsWith('ERR:')?'Tu programa dio un error'+(cs.in.length?' con los datos '+JSON.stringify(cs.in):'')+': '+r.slice(4):r.slice(5)+(cs.in.length?'  (datos de prueba: '+cs.in.join(', ')+')':'')); break }
+        res.n++;
+      }
+    }catch(err){ res.ok=false; res.msg='No se pudo comprobar: '+err }
+    cap=null; queue=null;
+    post('checked',res);
+    return;
+  }
+  if(m.t==='wipe'){
+    try{ for(const n of py.FS.readdir('/home/pyodide')){ if(n==='.'||n==='..') continue; if(m.keep.indexOf(n)<0){ try{py.FS.unlink('/home/pyodide/'+n)}catch(x){} } } }catch(x){}
+    post('wiped');
+  }
+};
+init().catch(err=>post('fatal',{s:String(err)}));
+`;
+let worker=null, busy=false, ready=false;
+function startWorker(){
+  ready=false; $('run').disabled=true; $('status').textContent='Cargando Python…';
+  const url=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));
+  worker=new Worker(url);
+  worker.onerror=ev=>{ $('boot').style.display='none'; $('status').textContent='No se pudo cargar Python'; out('No se pudo iniciar Python en este navegador: '+(ev.message||'error')+'\n','err') };
+  worker.onmessage=e=>{
+    const m=e.data;
+    if(m.t==='ready'){ ready=true; $('boot').style.display='none'; $('run').disabled=false; if(items[cur]&&items[cur].lesson&&items[cur].lesson.checks) $('check').disabled=false; $('status').textContent='Listo'; }
+    else if(m.t==='fatal'){ $('boot').style.display='none'; $('status').textContent='No se pudo cargar Python'; out('No se pudo cargar Python: '+m.s+'\n','err') }
+    else if(m.t==='out') out(m.s);
+    else if(m.t==='err') out(m.s,'err');
+    else if(m.t==='input'){ if(m.p) out(m.p); $('inrow').style.display='flex'; $('inbox').value=''; $('inbox').focus() }
+    else if(m.t==='done'){ finish() }
+    else if(m.t==='checked'){ checked(m) }
+  };
+}
+function checked(m){
+  busy=false; $('run').disabled=false; $('check').disabled=false; $('status').textContent='Listo';
+  $('out').textContent='';
+  if(m.ok){
+    out('✔ ¡Correcto! Tu código pasó '+m.n+(m.n===1?' prueba':' pruebas')+'.\n','okmsg');
+    DONE[cur]=1; try{ localStorage.setItem('tara-py-done',JSON.stringify(DONE)) }catch(e){}
+    renderOptions(); show(cur);
+  } else {
+    out('Todavía no está. '+m.msg+'\n\nPuedes ejecutar tu código para ver qué hace, corregirlo y comprobar otra vez.\n','badmsg');
+  }
+}
+function finish(){ busy=false; $('inrow').style.display='none'; $('run').disabled=false; $('check').disabled=false; $('stop').disabled=true; $('status').textContent='Listo'; out('\n— Fin —\n','sys') }
+function run(){
+  if(!ready||busy) return;
+  files[active]=$('code').value; save();
+  const it=items[cur]; const main=(/^test/.test(active)||!(it.run&&files[it.run]!==undefined))?active:it.run;
+  busy=true; $('run').disabled=true; $('check').disabled=true; $('stop').disabled=false; $('status').textContent='Ejecutando…';
+  $('out').textContent=''; out('▶ '+main+'\n','sys');
+  worker.postMessage({t:'run',files:Object.assign({},files),main});
+}
+function send(){
+  const v=$('inbox').value; out(v+'\n','echo'); $('inrow').style.display='none'; worker.postMessage({t:'answer',v});
+}
+function doCheck(){
+  const it=items[cur]; if(!ready||busy||!it.lesson||!it.lesson.checks) return;
+  files[active]=$('code').value; save();
+  busy=true; $('run').disabled=true; $('check').disabled=true; $('stop').disabled=false; $('status').textContent='Comprobando…';
+  $('out').textContent=''; out('Comprobando tu respuesta…\n','sys');
+  worker.postMessage({t:'check',files:{'main.py':files['main.py']},main:'main.py',cases:it.lesson.checks});
+}
+$('check').onclick=doCheck;
+$('run').onclick=run; $('send').onclick=send;
+$('inbox').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); send() } });
+$('stop').onclick=()=>{ if(!busy) return; worker.terminate(); $('check').disabled=true; out('\nDetenido.\n','sys'); busy=false; $('stop').disabled=true; $('inrow').style.display='none'; startWorker() };
+$('wipe').onclick=()=>{ if(!ready) return; worker.postMessage({t:'wipe',keep:Object.keys(files)}); out('Archivos de datos borrados.\n','sys') };
+
+show(location.hash.slice(1)||opts[0][0]); renderOptions();
+startWorker();
+})();
+</script>
+</body>
+</html>
